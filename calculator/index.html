@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRP &amp; Sarcopenia Risk Calculator</title>
+<style>
+  :root{--bg:#f7f9fc;--card:#fff;--ink:#1b2430;--muted:#5b6b7f;--line:#dfe6ee;--accent:#1652a1;--accent2:#0b7a75;--warn:#8a4b00;--warnbg:#fff6e8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+  header{border-bottom:3px solid var(--accent);padding-bottom:14px;margin-bottom:22px}
+  h1{font-size:24px;margin:0 0 6px;color:var(--accent)}
+  .sub{color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:16px 0;box-shadow:0 1px 3px rgba(20,40,70,.04)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 18px}
+  label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+  input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;font-size:15px;background:#fff;color:var(--ink)}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .btn{margin-top:16px;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:11px 22px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn:hover{background:#123f7d}
+  .out{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+  .box{border:1px solid var(--line);border-radius:8px;padding:16px;text-align:center;background:#fbfdff}
+  .box .lab{font-size:13px;color:var(--muted)}
+  .box .val{font-size:30px;font-weight:700;color:var(--accent2);margin:6px 0 2px}
+  .strata{margin-top:14px;padding:11px 14px;border-radius:6px;background:#eef4fb;border:1px solid #cfe0f3;font-weight:600}
+  .note{font-size:13px;color:var(--muted)}
+  .warn{background:var(--warnbg);border:1px solid #f0d3a4;color:var(--warn);border-radius:8px;padding:14px 16px;font-size:13px}
+  code{background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:12px}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+  th{background:#f1f5fa}
+  a{color:var(--accent)}
+  .lang{float:right;font-size:13px}
+  @media(max-width:560px){.out{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="lang"><a href="index_zh.html">中文版</a></span>
+  <h1>CRP &amp; Sarcopenia Risk Calculator</h1>
+  <div class="sub">Exploratory risk stratification for the composite endpoint of hip fracture or death &mdash; research use only</div>
+</header>
+
+<div class="card">
+  <h2 style="margin-top:0;font-size:18px">Patient inputs</h2>
+  <div class="grid">
+    <div><label for="age">Age (years)</label><input id="age" type="number" value="65" min="40" max="110" step="1"><div class="hint">CHARLS derivation range 45&ndash;92 y</div></div>
+    <div><label for="sex">Sex</label><select id="sex"><option value="0">Female</option><option value="1">Male</option></select></div>
+    <div><label for="crp0">Baseline CRP (mg/L)</label><input id="crp0" type="number" value="2.0" min="0.1" step="0.1"><div class="hint">2011 (CHARLS) / 2006 (HRS)</div></div>
+    <div><label for="crp1">Follow-up CRP (mg/L)</label><input id="crp1" type="number" value="2.0" min="0.1" step="0.1"><div class="hint">2015 (CHARLS) / 2010 (HRS)</div></div>
+    <div><label for="sarc">Confirmed sarcopenia</label><select id="sarc"><option value="0">No</option><option value="1">Yes</option></select><div class="hint">AWGS 2019: low ASMI + low grip or performance</div></div>
+  </div>
+  <button class="btn" id="calc">Calculate risk</button>
+</div>
+
+<div class="card" id="result" style="display:none">
+  <h2 style="margin-top:0;font-size:18px">Estimated absolute risk (CHARLS scale)</h2>
+  <div class="out">
+    <div class="box"><div class="lab">3-year risk</div><div class="val" id="r3">&mdash;</div><div class="note">composite endpoint</div></div>
+    <div class="box"><div class="val" id="r5" style="color:var(--accent)">&mdash;</div><div class="lab">5-year risk</div><div class="note">composite endpoint</div></div>
+  </div>
+  <div class="strata" id="strata"></div>
+  <p class="note" style="margin-top:12px">Linear predictor (log hazard vs reference): <code id="lp"></code>. Baseline log-CRP = <code id="lc0"></code>; &Delta;log-CRP = <code id="dl"></code>.</p>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;font-size:18px">Method</h2>
+  <p>Five-predictor Cox model developed in CHARLS (n=6,094, 522 composite events), with Efron tie handling. Frozen coefficients: age 0.0712473; male 0.6445765; baseline log-CRP 0.2678304; &Delta;log-CRP 0.1575694; sarcopenia 0.6947222. Absolute risk at time <em>t</em> = 1 &minus; exp[&minus;H<sub>0</sub>(<em>t</em>) &times; exp(lp)], with baseline cumulative hazard H<sub>0</sub>(3)=0.0002412301 and H<sub>0</sub>(5)=0.0004815675 (uncentred, covariates at zero). Event times are discrete waves; fixed-horizon absolute risk is reported at 3 and 5 years, and time-dependent ROC was not stable.</p>
+  <p>Discrimination: Harrell C-index 0.747 (bootstrap-corrected 0.745); calibration slope 0.990. In external cohorts the ranking was largely preserved (ELSA 0.780, HRS 0.627) but observed/expected event ratios were 0.21 and 0.48, so absolute risks cannot be transported without recalibration. Risk strata use the derivation-cohort tertile cut-points of 5-year risk: 4.06% and 8.50%.</p>
+</div>
+
+<div class="warn">
+  <strong>Important limitations.</strong> This is a research-use exploratory tool, not a clinical device. The endpoint is hip fracture <em>or death</em> (415 of 522 CHARLS events were deaths), so the output is not a hip-fracture-specific prediction. Absolute risk estimates apply only to populations comparable to CHARLS; calibration failed in ELSA and HRS. Do not use for individual clinical decisions. Analyses used complete cases and wave-based event times.
+</div>
+
+<p class="note" style="margin-top:16px">Code and aggregate results: <a href="https://github.com/morrosun/crp-sarcopenia-fracture-mortality">GitHub repository</a>.</p>
+</div>
+
+<script>
+(function(){
+  var B={age:0.071247314708108092,male:0.644576492336493168,logc0:0.267830429088738442,
+         dl:0.157569427274013796,sarc:0.694722245405900996};
+  var H0={3:0.00024123014316745683,5:0.00048156748607965138};
+  var CUT=[0.040625991240410220,0.085030506595601407];
+  function $(id){return document.getElementById(id);}
+  function risk(lp,t){return 1-Math.exp(-H0[t]*Math.exp(lp));}
+  function calculate(){
+    var age=parseFloat($('age').value), male=parseFloat($('sex').value),
+        c0=parseFloat($('crp0').value), c1=parseFloat($('crp1').value),
+        sarc=parseFloat($('sarc').value);
+    if(![age,male,c0,c1,sarc].every(function(x){return isFinite(x);}) || c0<=0 || c1<=0){
+      alert('Please enter valid positive CRP values and numeric age.');return;
+    }
+    var lc0=Math.log(c0), dl=Math.log(c1)-lc0;
+    var lp=B.age*age+B.male*male+B.logc0*lc0+B.dl*dl+B.sarc*sarc;
+    var r3=risk(lp,3), r5=risk(lp,5);
+    $('r3').textContent=(100*r3).toFixed(1)+'%';
+    $('r5').textContent=(100*r5).toFixed(1)+'%';
+    var st=r5<CUT[0]?'Low':(r5<CUT[1]?'Intermediate':'High');
+    $('strata').textContent='5-year risk stratum (CHARLS cut-points): '+st;
+    $('lp').textContent=lp.toFixed(4);
+    $('lc0').textContent=lc0.toFixed(4);
+    $('dl').textContent=dl.toFixed(4);
+    $('result').style.display='block';
+  }
+  $('calc').addEventListener('click',calculate);
+})();
+</script>
+</body>
+</html>

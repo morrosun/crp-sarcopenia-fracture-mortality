@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRP 与肌少症风险计算器</title>
+<style>
+  :root{--bg:#f7f9fc;--card:#fff;--ink:#1b2430;--muted:#5b6b7f;--line:#dfe6ee;--accent:#1652a1;--accent2:#0b7a75;--warn:#8a4b00;--warnbg:#fff6e8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Microsoft YaHei","Segoe UI",Arial,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+  header{border-bottom:3px solid var(--accent);padding-bottom:14px;margin-bottom:22px}
+  h1{font-size:24px;margin:0 0 6px;color:var(--accent)}
+  .sub{color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:16px 0;box-shadow:0 1px 3px rgba(20,40,70,.04)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 18px}
+  label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+  input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;font-size:15px;background:#fff;color:var(--ink)}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .btn{margin-top:16px;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:11px 22px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn:hover{background:#123f7d}
+  .out{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+  .box{border:1px solid var(--line);border-radius:8px;padding:16px;text-align:center;background:#fbfdff}
+  .box .lab{font-size:13px;color:var(--muted)}
+  .box .val{font-size:30px;font-weight:700;color:var(--accent2);margin:6px 0 2px}
+  .strata{margin-top:14px;padding:11px 14px;border-radius:6px;background:#eef4fb;border:1px solid #cfe0f3;font-weight:600}
+  .note{font-size:13px;color:var(--muted)}
+  .warn{background:var(--warnbg);border:1px solid #f0d3a4;color:var(--warn);border-radius:8px;padding:14px 16px;font-size:13px}
+  code{background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:12px}
+  a{color:var(--accent)}
+  .lang{float:right;font-size:13px}
+  @media(max-width:560px){.out{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="lang"><a href="index.html">English</a></span>
+  <h1>CRP 与肌少症风险计算器</h1>
+  <div class="sub">髋部骨折或死亡复合终点的探索性风险分层 &mdash; 仅供科研使用</div>
+</header>
+
+<div class="card">
+  <h2 style="margin-top:0;font-size:18px">输入变量</h2>
+  <div class="grid">
+    <div><label for="age">年龄（岁）</label><input id="age" type="number" value="65" min="40" max="110" step="1"><div class="hint">CHARLS 建模队列范围 45&ndash;92 岁</div></div>
+    <div><label for="sex">性别</label><select id="sex"><option value="0">女</option><option value="1">男</option></select></div>
+    <div><label for="crp0">基线 CRP（mg/L）</label><input id="crp0" type="number" value="2.0" min="0.1" step="0.1"><div class="hint">CHARLS 2011 / HRS 2006</div></div>
+    <div><label for="crp1">随访 CRP（mg/L）</label><input id="crp1" type="number" value="2.0" min="0.1" step="0.1"><div class="hint">CHARLS 2015 / HRS 2010</div></div>
+    <div><label for="sarc">确诊肌少症</label><select id="sarc"><option value="0">否</option><option value="1">是</option></select><div class="hint">AWGS 2019：低 ASMI + 低握力或低体能</div></div>
+  </div>
+  <button class="btn" id="calc">计算风险</button>
+</div>
+
+<div class="card" id="result" style="display:none">
+  <h2 style="margin-top:0;font-size:18px">绝对风险估计（CHARLS 刻度）</h2>
+  <div class="out">
+    <div class="box"><div class="lab">3 年风险</div><div class="val" id="r3">&mdash;</div><div class="note">复合终点</div></div>
+    <div class="box"><div class="val" id="r5" style="color:var(--accent)">&mdash;</div><div class="lab">5 年风险</div><div class="note">复合终点</div></div>
+  </div>
+  <div class="strata" id="strata"></div>
+  <p class="note" style="margin-top:12px">线性预测值（相对参考的对数风险比）：<code id="lp"></code>；基线 log-CRP = <code id="lc0"></code>；&Delta;log-CRP = <code id="dl"></code>。</p>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;font-size:18px">方法说明</h2>
+  <p>五因子 Cox 模型，在 CHARLS 中建立（n=6,094，522 例复合终点事件，Efron 处理并列）。冻结系数：年龄 0.0712473；男性 0.6445765；基线 log-CRP 0.2678304；&Delta;log-CRP 0.1575694；肌少症 0.6947222。时间 <em>t</em> 的绝对风险 = 1 &minus; exp[&minus;H<sub>0</sub>(<em>t</em>) &times; exp(lp)]，未中心化基线累积风险 H<sub>0</sub>(3)=0.0002412301、H<sub>0</sub>(5)=0.0004815675（协变量取 0）。事件时间按波次离散记录，因此仅在 3 年、5 年报告固定时点绝对风险，时间依赖 ROC 不稳定。</p>
+  <p>判别力：Harrell C-index 0.747（bootstrap 校正 0.745），校准斜率 0.990。外部队列中排序基本保留（ELSA 0.780、HRS 0.627），但观察/期望事件比为 0.21 与 0.48，绝对风险未经重校准不可直接移植。风险分层采用建模队列 5 年风险三分位切点：4.06% 与 8.50%。</p>
+</div>
+
+<div class="warn">
+  <strong>重要局限。</strong> 本工具仅供科研探索，不是临床决策工具。终点为髋部骨折<em>或死亡</em>（CHARLS 522 例事件中 415 例为死亡），因此输出不是髋部骨折特异预测。绝对风险仅适用于与 CHARLS 可比的人群；ELSA 与 HRS 的校准失败。请勿用于个体临床决策。分析采用完整病例与波次事件时间。
+</div>
+
+<p class="note" style="margin-top:16px">代码与聚合结果：<a href="https://github.com/morrosun/crp-sarcopenia-fracture-mortality">GitHub 仓库</a>。</p>
+</div>
+
+<script>
+(function(){
+  var B={age:0.071247314708108092,male:0.644576492336493168,logc0:0.267830429088738442,
+         dl:0.157569427274013796,sarc:0.694722245405900996};
+  var H0={3:0.00024123014316745683,5:0.00048156748607965138};
+  var CUT=[0.040625991240410220,0.085030506595601407];
+  function $(id){return document.getElementById(id);}
+  function risk(lp,t){return 1-Math.exp(-H0[t]*Math.exp(lp));}
+  function calculate(){
+    var age=parseFloat($('age').value), male=parseFloat($('sex').value),
+        c0=parseFloat($('crp0').value), c1=parseFloat($('crp1').value),
+        sarc=parseFloat($('sarc').value);
+    if(![age,male,c0,c1,sarc].every(function(x){return isFinite(x);}) || c0<=0 || c1<=0){
+      alert('请输入有效的正数 CRP 与数值年龄。');return;
+    }
+    var lc0=Math.log(c0), dl=Math.log(c1)-lc0;
+    var lp=B.age*age+B.male*male+B.logc0*lc0+B.dl*dl+B.sarc*sarc;
+    var r3=risk(lp,3), r5=risk(lp,5);
+    $('r3').textContent=(100*r3).toFixed(1)+'%';
+    $('r5').textContent=(100*r5).toFixed(1)+'%';
+    var st=r5<CUT[0]?'低危':(r5<CUT[1]?'中危':'高危');
+    $('strata').textContent='5 年风险分层（CHARLS 切点）：'+st;
+    $('lp').textContent=lp.toFixed(4);
+    $('lc0').textContent=lc0.toFixed(4);
+    $('dl').textContent=dl.toFixed(4);
+    $('result').style.display='block';
+  }
+  $('calc').addEventListener('click',calculate);
+})();
+</script>
+</body>
+</html>

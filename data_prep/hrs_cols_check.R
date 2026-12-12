@@ -1,0 +1,6 @@
+e<-new.env();load(file.path(Sys.getenv("CRP_DATA_ROOT", unset = "_probe_data"), "hrs.RData",envir=e);hr<-as.data.frame(e$hrs)
+n<-names(hr)
+want<-c("agey_e","ragender","raedyrs","bmi","mweight","height","smokev","drink","shlt","hibpe","diabe","arthre","stroke","adl6a","cogtot","fall","hipe","gripsum","chr5sec","walkcomp","walkra")
+for(w in want) cat(w,":",w %in% n,"\n")
+cat("\nage/hip/cog candidates:\n")
+cat(paste(grep("age|hip|cog|grip|chair|chr5",n,ignore.case=TRUE,value=TRUE),collapse=", "),"\n")

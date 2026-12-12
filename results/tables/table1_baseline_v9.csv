@@ -1,0 +1,89 @@
+"variable","group","n","value","sd"
+"age15","Ref: low CRP, no sarc",4303,61.06,8.01
+"age15","High CRP only",1148,62.26,8.42
+"age15","Sarcopenia only",486,70.29,8.82
+"age15","Both",157,71.61,8.17
+"male","Ref: low CRP, no sarc",4303,0.47,0.5
+"male","High CRP only",1148,0.46,0.5
+"male","Sarcopenia only",486,0.36,0.48
+"male","Both",157,0.5,0.5
+"bmi15","Ref: low CRP, no sarc",4303,24.11,3.43
+"bmi15","High CRP only",1148,25.45,3.85
+"bmi15","Sarcopenia only",486,19.95,2.07
+"bmi15","Both",157,19.76,2.07
+"crp11","Ref: low CRP, no sarc",4303,1.95,5.47
+"crp11","High CRP only",1148,4.26,8.81
+"crp11","Sarcopenia only",486,2.48,7.74
+"crp11","Both",157,5.81,14.44
+"crp15","Ref: low CRP, no sarc",4303,1.27,0.73
+"crp15","High CRP only",1148,7.64,8.69
+"crp15","Sarcopenia only",486,1.12,0.73
+"crp15","Both",157,11.61,16.48
+"log_crp11","Ref: low CRP, no sarc",4303,-0.02,0.97
+"log_crp11","High CRP only",1148,0.73,1.1
+"log_crp11","Sarcopenia only",486,-0.05,1.1
+"log_crp11","Both",157,0.77,1.2
+"delta_log_crp","Ref: low CRP, no sarc",4303,0.05,1.02
+"delta_log_crp","High CRP only",1148,1.03,1.22
+"delta_log_crp","Sarcopenia only",486,-0.1,1.22
+"delta_log_crp","Both",157,1.27,1.31
+"asmi","Ref: low CRP, no sarc",4303,6.86,1.04
+"asmi","High CRP only",1148,7.07,1.05
+"asmi","Sarcopenia only",486,5.59,0.87
+"asmi","Both",157,5.81,0.88
+"low_mass","Ref: low CRP, no sarc",4303,0.193,NA
+"low_mass","High CRP only",1148,0.13,NA
+"low_mass","Sarcopenia only",486,1,NA
+"low_mass","Both",157,1,NA
+"low_grip","Ref: low CRP, no sarc",4273,0.081,NA
+"low_grip","High CRP only",1128,0.121,NA
+"low_grip","Sarcopenia only",470,0.626,NA
+"low_grip","Both",152,0.704,NA
+"low_perf","Ref: low CRP, no sarc",4303,0.15,NA
+"low_perf","High CRP only",1147,0.205,NA
+"low_perf","Sarcopenia only",482,0.643,NA
+"low_perf","Both",156,0.641,NA
+"sarc","Ref: low CRP, no sarc",4303,0,0
+"sarc","High CRP only",1148,0,0
+"sarc","Sarcopenia only",486,1,0
+"sarc","Both",157,1,0
+"smoke15","Ref: low CRP, no sarc",4303,0.44,0.5
+"smoke15","High CRP only",1148,0.44,0.5
+"smoke15","Sarcopenia only",486,0.4,0.49
+"smoke15","Both",157,0.46,0.5
+"drink15","Ref: low CRP, no sarc",4303,0.36,0.48
+"drink15","High CRP only",1148,0.31,0.46
+"drink15","Sarcopenia only",486,0.26,0.44
+"drink15","Both",157,0.25,0.43
+"hibp15","Ref: low CRP, no sarc",4303,0.34,0.47
+"hibp15","High CRP only",1148,0.45,0.5
+"hibp15","Sarcopenia only",486,0.31,0.46
+"hibp15","Both",157,0.36,0.48
+"diab15","Ref: low CRP, no sarc",4303,0.09,0.29
+"diab15","High CRP only",1148,0.15,0.36
+"diab15","Sarcopenia only",486,0.08,0.27
+"diab15","Both",157,0.11,0.31
+"arth15","Ref: low CRP, no sarc",4303,0.44,0.5
+"arth15","High CRP only",1148,0.49,0.5
+"arth15","Sarcopenia only",486,0.55,0.5
+"arth15","Both",157,0.54,0.5
+"stroke15","Ref: low CRP, no sarc",4303,0.03,0.18
+"stroke15","High CRP only",1148,0.04,0.19
+"stroke15","Sarcopenia only",486,0.03,0.18
+"stroke15","Both",157,0.06,0.23
+"kidney15","Ref: low CRP, no sarc",4303,0.1,0.3
+"kidney15","High CRP only",1148,0.12,0.32
+"kidney15","Sarcopenia only",486,0.1,0.3
+"kidney15","Both",157,0.08,0.27
+"fall15","Ref: low CRP, no sarc",4303,0.34,0.47
+"fall15","High CRP only",1148,0.34,0.47
+"fall15","Sarcopenia only",486,0.41,0.49
+"fall15","Both",157,0.42,0.5
+"cog15","Ref: low CRP, no sarc",4303,10.81,4.49
+"cog15","High CRP only",1148,10.62,4.57
+"cog15","Sarcopenia only",486,6.92,5.05
+"cog15","Both",157,7.58,4.85
+"adl15","Ref: low CRP, no sarc",4303,0.31,0.81
+"adl15","High CRP only",1148,0.43,0.98
+"adl15","Sarcopenia only",486,0.71,1.22
+"adl15","Both",157,0.69,1.31

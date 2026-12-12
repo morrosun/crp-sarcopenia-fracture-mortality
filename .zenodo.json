@@ -1,0 +1,25 @@
+{
+  "title": "CRP trajectories, sarcopenia, and hip fracture or death: analysis code and web calculator",
+  "description": "Analysis code and research-use web calculator for a multi-cohort study of repeated C-reactive protein, sarcopenia, and hip fracture or death in older adults (CHARLS derivation; ELSA and HRS external validation).",
+  "creators": [
+    {
+      "name": "Kai Wang",
+      "affiliation": "Nanjing Medical University Affiliated Huai'an First Hospital"
+    }
+  ],
+  "keywords": [
+    "C-reactive protein",
+    "sarcopenia",
+    "hip fracture",
+    "mortality",
+    "older adults",
+    "CHARLS",
+    "ELSA",
+    "HRS",
+    "risk prediction"
+  ],
+  "license": "mit",
+  "upload_type": "software",
+  "access_right": "open",
+  "version": "v1.0.0"
+}

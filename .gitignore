@@ -1,0 +1,17 @@
+# restricted / patient-level data
+_probe_data/
+data/
+*.dta
+*.RData
+*.rds
+*_analytic*.csv
+out*/
+# session artefacts
+.workbuddy/
+_*.txt
+_*.log
+manuscript*/
+build_*.py
+check_*.py
+make_manuscript*.py
+*.html.bak
